@@ -823,13 +823,6 @@
   .chapter-head span{ color:var(--orange); font-size:.62em; }
   .chapter-head::after{ content:""; flex:1; height:1px; background:var(--line); align-self:center; }
 
-  /* His real eyes follow the cursor (iris layers cropped from the portrait) */
-  .eye-layer{
-    position:absolute; z-index:3; width:9.5%; aspect-ratio:1; top:36.9%;
-    pointer-events:none; background-size:cover; will-change:transform; border-radius:50%; opacity:0; transition:opacity .4s ease;
-  }
-  .eye-layer.eye-left{ left:32.4%; background-image:url(data:image/png;base64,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); }
-  .eye-layer.eye-right{ left:52.9%; background-image:url(data:image/png;base64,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); }
 </style>
 </head>
 <body>
@@ -881,8 +874,6 @@
       </div>
     </div>
     <div class="hero-photo">
-      <div class="eye-layer eye-left" aria-hidden="true"></div>
-      <div class="eye-layer eye-right" aria-hidden="true"></div>
       <img src="./images/profile.png?v=3" alt="Abdallah Al-Shamy — Motion Designer" />
     </div>
   </div>
@@ -1900,31 +1891,6 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
     watch();
   })();
 
-  /* Googly eye follows the cursor */
-  (function(){
-    const irises = document.querySelectorAll('.eye-layer');
-    const heroImg = document.querySelector('.hero-photo img');
-    const showEyes = ()=>irises.forEach(el=>el.style.opacity='1');
-    if(heroImg && heroImg.complete && heroImg.naturalWidth) showEyes();
-    else heroImg?.addEventListener('load', showEyes);
-    if(!irises.length) return;
-    const iris = irises[0];
-    let tx=0, ty=0, cx=0, cy=0;
-    window.addEventListener('mousemove', e=>{
-      const r = iris.parentElement.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width/2);
-      const dy = e.clientY - (r.top + r.height/2);
-      const d = Math.hypot(dx,dy) || 1;
-      const max = 4.5;
-      const m = Math.min(max, d/14);
-      tx = dx/d*m; ty = dy/d*m*.72;
-    });
-    (function loop(){
-      cx += (tx-cx)*.16; cy += (ty-cy)*.16;
-      irises.forEach(el=>el.style.transform = `translate(${cx}px,${cy}px)`);
-      requestAnimationFrame(loop);
-    })();
-  })();
 </script>
 </body>
 </html>

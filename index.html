@@ -823,9 +823,25 @@
   .chapter-head span{ color:var(--orange); font-size:.62em; }
   .chapter-head::after{ content:""; flex:1; height:1px; background:var(--line); align-self:center; }
 
+
+  /* After Effects-style timeline scrubber */
+  .scrubber{ position:fixed; top:0; left:0; right:0; height:22px; z-index:60; cursor:ew-resize; }
+  .scrubber-track{ position:absolute; top:0; left:0; right:0; height:3px; background:rgba(255,255,255,.08); }
+  .scrubber-fill{ position:absolute; top:0; left:0; height:3px; width:0; background:linear-gradient(90deg,var(--teal),var(--orange)); }
+  .scrubber-head{ position:absolute; top:0; left:0; transform:translateX(-50%); pointer-events:none; }
+  .scrubber-head::before{ content:""; display:block; width:11px; height:9px; margin:0 auto;
+    background:var(--orange); clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%); }
+  .scrubber-head::after{ content:""; display:block; width:1px; height:13px; margin:0 auto; background:var(--orange); opacity:.85; }
+  .scrubber-tc{ position:absolute; top:3px; left:10px; font-family:'IBM Plex Mono',monospace; font-size:10px;
+    letter-spacing:.08em; color:var(--orange); background:rgba(13,15,17,.85); border:1px solid rgba(255,122,69,.45);
+    padding:1px 6px; border-radius:4px; white-space:nowrap; opacity:0; transition:opacity .2s; }
+  .scrubber:hover .scrubber-tc, .scrubber.dragging .scrubber-tc{ opacity:1; }
+  .scrubber.flip .scrubber-tc{ left:auto; right:10px; }
 </style>
 </head>
 <body>
+<div class="scrubber" id="scrubber" aria-hidden="true"><div class="scrubber-track"></div><div class="scrubber-fill" id="scrubFill"></div><div class="scrubber-head" id="scrubHead"><span class="scrubber-tc" id="scrubTc">00:00:00:00</span></div></div>
+
 
 <div id="scrubber">
   <div class="scrub-inner">
@@ -1891,6 +1907,34 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
     watch();
   })();
 
+
+  /* Timeline scrubber: scroll = playhead, drag to scrub the page */
+  (function(){
+    const bar=document.getElementById('scrubber'), fill=document.getElementById('scrubFill'),
+          head=document.getElementById('scrubHead'), tc=document.getElementById('scrubTc');
+    if(!bar) return;
+    const FPS=24, DUR=60; /* page = 60s comp */
+    const pad=n=>String(n).padStart(2,'0');
+    function render(){
+      const max=document.documentElement.scrollHeight-innerHeight;
+      const p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+      fill.style.width=(p*100)+'%';
+      head.style.left=(p*100)+'%';
+      bar.classList.toggle('flip',p>.88);
+      const f=Math.floor(p*DUR*FPS);
+      tc.textContent=pad(Math.floor(f/(FPS*3600)))+':'+pad(Math.floor(f/(FPS*60))%60)+':'+pad(Math.floor(f/FPS)%60)+':'+pad(f%FPS);
+    }
+    addEventListener('scroll',render,{passive:true}); addEventListener('resize',render); render();
+    let drag=false;
+    const scrub=e=>{
+      const max=document.documentElement.scrollHeight-innerHeight;
+      const p=Math.min(1,Math.max(0,e.clientX/innerWidth));
+      scrollTo({top:p*max,behavior:'instant'});
+    };
+    bar.addEventListener('pointerdown',e=>{drag=true;bar.classList.add('dragging');bar.setPointerCapture(e.pointerId);scrub(e);});
+    bar.addEventListener('pointermove',e=>{if(drag)scrub(e);});
+    bar.addEventListener('pointerup',()=>{drag=false;bar.classList.remove('dragging');});
+  })();
 </script>
 </body>
 </html>

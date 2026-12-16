@@ -708,6 +708,55 @@
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
   }
+
+  /* ===== Trendy reel rail (2026-12-16) ===== */
+  .marquee{ overflow:hidden; border-block:1px solid var(--line); padding:14px 0; margin:10px 0 30px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
+  .marquee-track{ display:flex; gap:44px; width:max-content; animation:marquee 26s linear infinite;
+    font-family:'Bebas Neue',sans-serif; font-size:30px; letter-spacing:.08em; color:var(--muted); white-space:nowrap; }
+  .marquee-track b{ color:var(--orange); font-weight:400; }
+  @keyframes marquee{ to{ transform:translateX(-50%); } }
+  @media (prefers-reduced-motion:reduce){ .marquee-track{ animation:none; } }
+
+  .works-grid,.trending-grid{
+    display:flex; gap:22px; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; padding:26px 6px 34px;
+    scrollbar-width:none; cursor:grab;
+  }
+  .works-grid::-webkit-scrollbar,.trending-grid::-webkit-scrollbar{ display:none; }
+  .works-grid.dragging,.trending-grid.dragging{ cursor:grabbing; scroll-snap-type:none; }
+  .works-card,.trending-card{
+    flex:0 0 min(300px,76vw); scroll-snap-align:center; position:relative;
+    border-radius:22px; border:1px solid var(--line); background:#0d0f11;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .35s;
+  }
+  .works-card:nth-child(even),.trending-card:nth-child(even){ transform:translateY(22px) rotate(.6deg); }
+  .works-card:nth-child(odd),.trending-card:nth-child(odd){ transform:rotate(-.6deg); }
+  .works-card:hover,.trending-card:hover{
+    transform:translateY(-8px) rotate(0deg) scale(1.02); border-color:var(--orange);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,122,69,.25); z-index:2;
+  }
+  .works-frame{ aspect-ratio:9/16; border-radius:22px; }
+  .works-info{
+    position:absolute; inset-inline:0; bottom:0; z-index:3; border:0; padding:44px 16px 16px;
+    background:linear-gradient(180deg,transparent,rgba(5,6,7,.88) 55%);
+    border-radius:0 0 22px 22px; pointer-events:none;
+  }
+  .works-info h3{ color:#fff; font-size:16px; margin:0 0 4px; }
+  .works-actions{ pointer-events:auto; }
+  .btn-expand-modal{
+    background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25);
+    backdrop-filter:blur(8px); border-radius:999px; padding:8px 14px;
+  }
+  .rail-nav{ display:flex; gap:10px; justify-content:flex-end; margin:6px 0 -8px; }
+  .rail-nav button{
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+    background:var(--panel); color:var(--text); font-size:18px; cursor:pointer; transition:all .2s;
+  }
+  .rail-nav button:hover{ background:var(--orange); color:#15171a; border-color:var(--orange); }
+  .rail-hint{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    letter-spacing:.08em; text-transform:uppercase; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -755,6 +804,11 @@
     </div>
   </div>
 </section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span>MOTION DESIGN</span><b>✦</b><span>KINETIC TYPE</span><b>✦</b><span>REELS EDITING</span><b>✦</b><span>AI VIDEO</span><b>✦</b><span>BRAND STORIES</span><b>✦</b>
+  <span>MOTION DESIGN</span><b>✦</b><span>KINETIC TYPE</span><b>✦</b><span>REELS EDITING</span><b>✦</b><span>AI VIDEO</span><b>✦</b><span>BRAND STORIES</span><b>✦</b>
+</div></div>
 
 <section id="skills">
   <h2 class="title">What's on the timeline</h2>
@@ -1628,6 +1682,45 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
   window.addEventListener('resize', onScroll);
   onScroll();
 
+
+  /* ---- Trendy rail: drag, arrows, hover preview ---- */
+  (function(){
+    function railNav(grid){
+      if(!grid || grid.dataset.railReady) return;
+      grid.dataset.railReady = '1';
+      const nav = document.createElement('div');
+      nav.className = 'rail-nav';
+      nav.innerHTML = '<span class="rail-hint" style="margin-inline-end:auto">Drag / Scroll →</span><button aria-label="Previous">←</button><button aria-label="Next">→</button>';
+      grid.parentElement.insertBefore(nav, grid);
+      const step = () => Math.min(640, grid.clientWidth * .8);
+      nav.children[1].onclick = () => grid.scrollBy({left:-step(), behavior:'smooth'});
+      nav.children[2].onclick = () => grid.scrollBy({left: step(), behavior:'smooth'});
+      let down=false, startX=0, startScroll=0, moved=false;
+      grid.addEventListener('pointerdown', e=>{ down=true; moved=false; startX=e.clientX; startScroll=grid.scrollLeft; grid.classList.add('dragging'); });
+      window.addEventListener('pointermove', e=>{ if(!down) return; const dx=e.clientX-startX; if(Math.abs(dx)>6) moved=true; grid.scrollLeft=startScroll-dx; });
+      window.addEventListener('pointerup', ()=>{ down=false; grid.classList.remove('dragging'); });
+      grid.addEventListener('click', e=>{ if(moved){ e.preventDefault(); e.stopPropagation(); moved=false; } }, true);
+    }
+    function initRails(){
+      document.querySelectorAll('.works-grid,.trending-grid').forEach(railNav);
+    }
+    new MutationObserver(initRails).observe(document.body,{childList:true,subtree:true});
+    initRails();
+    if(window.matchMedia('(hover:hover)').matches){
+      document.addEventListener('mouseover', e=>{
+        const card = e.target.closest('.works-card,.trending-card');
+        if(!card || card.contains(e.relatedTarget)) return;
+        const v = card.querySelector('.player video');
+        if(v){ v.muted = true; v.play().catch(()=>{}); }
+      });
+      document.addEventListener('mouseout', e=>{
+        const card = e.target.closest('.works-card,.trending-card');
+        if(!card || card.contains(e.relatedTarget)) return;
+        const v = card.querySelector('.player video');
+        if(v){ v.pause(); v.muted = false; }
+      });
+    }
+  })();
 </script>
 </body>
 </html>

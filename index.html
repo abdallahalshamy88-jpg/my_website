@@ -326,7 +326,7 @@
     50%{ opacity:0.4; transform:scale(0.8); }
   }
   .trending-grid{
-    display:grid; grid-template-columns:repeat(2,1fr); gap:20px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
   }
   .trending-card{
     background:var(--panel); border:1px solid rgba(255,107,74,0.3); border-radius:var(--radius);
@@ -345,15 +345,15 @@
     display:inline-flex; align-items:center; gap:6px;
     font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600;
   }
-  .stat-pill.views{ color:#38ef7d; }
-  .stat-pill.likes{ color:#fd5949; }
+  .stat-pill.views{ color:var(--teal); }
+  .stat-pill.likes{ color:var(--orange); }
   .stat-pill svg{ flex-shrink:0; }
 
   .works-panel{ display:none; }
   .works-panel.active{ display:block; }
 
   .works-grid{
-    display:grid; grid-template-columns:repeat(2,1fr); gap:18px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
   }
   .works-card{
     background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -361,7 +361,7 @@
   }
   .works-card:hover{ border-color:var(--orange); }
   .works-frame{
-    aspect-ratio:16/9; background:#0d0f11; position:relative; overflow:hidden;
+    aspect-ratio:4/5; background:#0d0f11; position:relative; overflow:hidden;
   }
   /* Block Google Drive top-right popout icon so mobile users stay on website */
   .works-frame:has(iframe)::after,
@@ -373,13 +373,24 @@
   .works-frame video{
     display:block; width:100%; height:100%; border:0; background:#0d0f11; object-fit:cover;
   }
-  .works-frame video{ object-fit:contain; }
+  .works-frame video{ object-fit:cover; }
   .work-play{ display:flex; width:100%; height:100%; padding:0; border:0; align-items:center; justify-content:center; flex-direction:column; gap:12px; cursor:pointer; color:white; background-color:#17191c; background-position:center; background-size:cover; position:relative; }
   .work-play::before{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.6)); transition:background .2s; }
   .work-play-icon{ display:grid; place-items:center; z-index:1; width:56px; height:56px; padding-inline-start:4px; border-radius:50%; background:var(--orange); color:#15171a; box-shadow:0 4px 20px #0006; transition:transform .2s; }
   .work-play-label{ z-index:1; font:inherit; font-size:12px; padding:5px 10px; border-radius:6px; background:#111b; }
   .work-play:hover .work-play-icon{ transform:scale(1.12); }
   .work-play:focus-visible{ outline:3px solid var(--teal); outline-offset:-3px; }
+  .player{ position:relative; width:100%; height:100%; }
+  .player video{ cursor:pointer; }
+  .player-toggle{
+    position:absolute; inset:0; margin:auto; width:56px; height:56px; border-radius:50%;
+    border:0; background:var(--orange); color:#15171a; font-size:20px; cursor:pointer;
+    display:grid; place-items:center; padding-inline-start:4px;
+    box-shadow:0 4px 20px rgba(0,0,0,.4); transition:transform .2s, opacity .2s;
+  }
+  .player-toggle:hover{ transform:scale(1.12); }
+  .player.playing .player-toggle{ opacity:0; pointer-events:none; }
+  .player:focus-within .player-toggle{ opacity:1; pointer-events:auto; }
   .works-info h3{ white-space:normal; line-height:1.6; }
   .works-actions button{ min-height:40px; }
   @media(max-width:600px){ .works-grid,.trending-grid{ grid-template-columns:1fr; } .works-info{ padding:14px; } .works-actions{ width:100%; } .works-actions button{ flex:1; } }
@@ -616,7 +627,8 @@
 
   @media (max-width:760px){
     .video-grid{ grid-template-columns:1fr; }
-    .works-grid{ grid-template-columns:1fr; }
+    .works-grid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+    .trending-grid{ grid-template-columns:1fr; }
     .reel-grid{ grid-template-columns:1fr; }
     .track-row{ flex-direction:column; }
     .track-label{ width:auto; padding-bottom:6px; }
@@ -770,8 +782,8 @@
     <div class="track-lane">
       <span class="clip">Runway ML</span>
       <span class="clip">Pika Labs</span>
-      <span class="clip">Adobe After Effects</span>
-      <span class="clip">Adobe Premiere Pro</span>
+      <span class="clip">AI Video Generation</span>
+      <span class="clip">AI Image Generation</span>
     </div>
   </div>
   <div class="track-row reveal">
@@ -828,7 +840,7 @@
 <!-- ===== TRENDING / VIRAL SECTION ===== -->
 <section id="trending">
   <div class="trending-header">
-    <h2 class="title" style="margin:0" id="trendingTitle">🔥 VIRAL &amp; TRENDING WORKS</h2>
+    <h2 class="title" style="margin:0" id="trendingTitle">VIRAL &amp; TRENDING WORKS</h2>
     <span class="trending-badge-glow"><i></i> <span id="trendingBadgeText">TOP PERFORMING</span></span>
   </div>
   <div id="trendingGrid" class="trending-grid"></div>
@@ -861,7 +873,7 @@
     <div class="reel-card reveal">
       <span class="reel-year mono">2024</span>
       <h3 class="reel-name">Motion Foundation</h3>
-      <p class="reel-org">ben marriott</p>
+      <p class="reel-org">Ben Marriott</p>
       <p class="reel-desc">Foundational motion design training covering animation basics, visual storytelling, and design principles.</p>
     </div>
     <div class="reel-card reveal">
@@ -989,7 +1001,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
         worksTitle: 'Selected Works',
         worksTabMotion: '▶ MOTION DESIGN',
         worksTabEditing: '✂ VIDEO EDITING',
-        trendingTitle: '🔥 VIRAL & TRENDING WORKS',
+        trendingTitle: 'VIRAL & TRENDING WORKS',
         trendingBadge: 'TOP PERFORMING',
         worksDriveLabel: 'Browse full portfolio on Google Drive',
         worksDriveBtn: '▶ OPEN PORTFOLIO FOLDER →',
@@ -1009,7 +1021,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
       clips: [
         ['Motion Graphics', '2D Animation', 'Kinetic Typography', 'Transitions'],
         ['Filmmaking', 'Video Editing', 'Reels Editing', 'Visual Storytelling'],
-        ['Runway ML', 'Pika Labs', 'Adobe After Effects', 'Adobe Premiere Pro'],
+        ['Runway ML', 'Pika Labs', 'AI Video Generation', 'AI Image Generation'],
         ['Photoshop', 'Illustrator', 'Branding', 'Graphic Design']
       ],
       experience: [
@@ -1046,7 +1058,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
       ],
       training: [
         ['2025', 'Advanced Motion Design', 'MovArt — Cairo, Egypt', 'Professional-level motion techniques: complex transitions, 3D integration, advanced visual effects.'],
-        ['2024', 'Motion Foundation', 'ben marriott', 'Foundational motion design training covering animation basics, visual storytelling, and design principles.'],
+        ['2024', 'Motion Foundation', 'Ben Marriott', 'Foundational motion design training covering animation basics, visual storytelling, and design principles.'],
         ['2023', 'Motion Design Course', 'Motion Beast', 'Advanced motion design principles: animation curves, transitions, and kinetic typography.']
       ],
       education: {
@@ -1084,7 +1096,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
         worksTitle: 'أعمال مختارة',
         worksTabMotion: '▶ موشن ديزاين',
         worksTabEditing: '✂ مونتاج فيديو',
-        trendingTitle: '🔥 أعمال تريند والأعلى مشاهدة',
+        trendingTitle: 'أعمال تريند والأعلى مشاهدة',
         trendingBadge: 'الأكثر انتشارات',
         worksDriveLabel: 'تصفح كل الأعمال على Google Drive',
         worksDriveBtn: '▶ فتح فولدر الأعمال ←',
@@ -1104,7 +1116,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
       clips: [
         ['موشن جرافيك', 'تحريك ثنائي الأبعاد', 'تايبوجرافي متحركة', 'ترانزيشنز'],
         ['فيلم ميكر', 'مونتاج فيديو', 'مونتاج ريلز', 'سرد بصري'],
-        ['Runway ML', 'Pika Labs', 'Adobe After Effects', 'Adobe Premiere Pro'],
+        ['Runway ML', 'Pika Labs', 'AI Video Generation', 'AI Image Generation'],
         ['Photoshop', 'Illustrator', 'هوية بصرية', 'تصميم جرافيك']
       ],
       experience: [
@@ -1141,7 +1153,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
       ],
       training: [
         ['2025', 'موشن ديزاين متقدم', 'MovArt — القاهرة، مصر', 'تقنيات موشن احترافية: ترانزيشنز مركبة، دمج ثلاثي الأبعاد، ومؤثرات بصرية متقدمة.'],
-        ['2024', 'أساسيات الموشن', 'ben marriott', 'تدريب تأسيسي في الموشن يغطي مبادئ التحريك، السرد البصري، وأسس التصميم.'],
+        ['2024', 'أساسيات الموشن', 'Ben Marriott', 'تدريب تأسيسي في الموشن يغطي مبادئ التحريك، السرد البصري، وأسس التصميم.'],
         ['2023', 'كورس موشن ديزاين', 'Motion Beast', 'مبادئ موشن متقدمة: منحنيات الحركة، الترانزيشنز، والتايبوجرافي المتحركة.']
       ],
       education: {
@@ -1235,13 +1247,15 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
   }
   function allWorks(){ return [...worksConfig.motion, ...worksConfig.editing, ...worksConfig.trending]; }
   function escapeHTML(value){ return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function videoFrame(item, lang){
+  function videoFrame(item, lang, withControls){
     const title = escapeHTML(lang === 'ar' ? (item.title_ar || item.title) : item.title);
     const source = mediaSource(item);
     if(source){
       const posterUrl = item.posterKey ? mediaAsset(item.posterKey) : (mediaConfig.posters?.[item.id] || '');
       const poster = posterUrl ? `poster="${escapeHTML(posterUrl)}"` : '';
-      return `<video controls playsinline preload="none" ${poster} aria-label="${title}" src="${escapeHTML(source)}"></video>`;
+      if(withControls) return `<video controls playsinline preload="metadata" ${poster} aria-label="${title}" src="${escapeHTML(source)}"></video>`;
+      const playLabel = lang === 'ar' ? 'شغّل الفيديو' : 'Play video';
+      return `<div class="player"><video playsinline preload="none" ${poster} aria-label="${title}" src="${escapeHTML(source)}"></video><button class="player-toggle" aria-label="${playLabel}: ${title}">▶</button></div>`;
     }
     // A lightweight poster replaces dozens of Drive iframe players on page load.
     const prompt = lang === 'ar' ? 'شغّل الفيديو' : 'Play video';
@@ -1269,7 +1283,7 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
     if(!item || !modal || !modalBody) return;
     document.getElementById('videoModalTitle').textContent = lang === 'ar' ? (item.title_ar || item.title) : item.title;
     document.getElementById('closeModalText').textContent = lang === 'ar' ? 'إيقاف وإغلاق' : 'Pause & Close';
-    modalBody.innerHTML = mediaSource(item) ? videoFrame(item, lang) : `<div class="iframe-safe-wrapper"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.id)}/preview" title="${escapeHTML(lang === 'ar' ? item.title_ar || item.title : item.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
+    modalBody.innerHTML = mediaSource(item) ? videoFrame(item, lang, true) : `<div class="iframe-safe-wrapper"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.id)}/preview" title="${escapeHTML(lang === 'ar' ? item.title_ar || item.title : item.title)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
     modal.classList.add('active'); modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     modal.querySelector('#closeVideoModalBtn')?.focus();
@@ -1280,8 +1294,21 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
     const button = event.target.closest('[data-drive-id]');
     if(button) window.openVideoModal(button.dataset.driveId, currentLang);
   });
+  document.addEventListener('click', event => {
+    const player = event.target.closest('.player');
+    if(!player) return;
+    const video = player.querySelector('video');
+    if(video) video.paused ? video.play().catch(() => {}) : video.pause();
+  });
   document.addEventListener('play', event => {
-    if(event.target.tagName === 'VIDEO') document.querySelectorAll('video').forEach(video => { if(video !== event.target) video.pause(); });
+    if(event.target.tagName !== 'VIDEO') return;
+    document.querySelectorAll('video').forEach(video => { if(video !== event.target) video.pause(); });
+    const player = event.target.closest('.player');
+    if(player){ player.classList.add('playing'); const b = player.querySelector('.player-toggle'); if(b){ b.textContent = '❚❚'; b.style.paddingInlineStart = '0'; } }
+  }, true);
+  document.addEventListener('pause', event => {
+    const player = event.target.closest?.('.player');
+    if(player){ player.classList.remove('playing'); const b = player.querySelector('.player-toggle'); if(b){ b.textContent = '▶'; b.style.paddingInlineStart = '4px'; } }
   }, true);
   window.closeVideoModal = function(){
     const modal = document.getElementById('video-modal');
@@ -1340,9 +1367,6 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
                 <span class="works-tag">${tagLabel}${v.fresh ? (lang === 'ar' ? ' · جديد' : ' · NEW') : ''}</span>
               </div>
               <div class="works-actions">
-                <button class="btn-pause-inline" onclick="togglePauseCardVideo('${catVidKey}')" title="${pauseBtnText}">
-                  ⏹ ${pauseBtnText}
-                </button>
                 <button class="btn-expand-modal" onclick="openVideoModal('${v.id}', '${lang}')" title="${expandBtnText}">
                   ⛶ ${expandBtnText}
                 </button>
@@ -1407,12 +1431,9 @@ const worksConfig = {"motion": [{"id": "brand-sanaa", "title": "Sanaa — Brand 
         <div class="works-info">
           <div class="works-info-text">
             <h3>${escapeHTML(lang === 'ar' ? (v.title_ar || v.title || '') : (v.title || ''))}</h3>
-            <span class="works-tag" style="color:var(--orange)">🔥 ${escapeHTML(v.tag || 'VIRAL')}</span>
+            <span class="works-tag" style="color:var(--orange)">${escapeHTML(v.tag || 'VIRAL')}</span>
           </div>
           <div class="works-actions">
-            <button class="btn-pause-inline" onclick="togglePauseCardVideo('${catVidKey}')" title="${pauseBtnText}">
-              ⏹ ${pauseBtnText}
-            </button>
             <button class="btn-expand-modal" onclick="openVideoModal('${v.id}', '${lang}')" title="${expandBtnText}">
               ⛶ ${expandBtnText}
             </button>

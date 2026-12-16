@@ -822,6 +822,34 @@
   }
   .chapter-head span{ color:var(--orange); font-size:.62em; }
   .chapter-head::after{ content:""; flex:1; height:1px; background:var(--line); align-self:center; }
+
+  /* Googly eye sticker that follows the cursor */
+  .eye-sticker{
+    position:absolute; z-index:3; width:23%; aspect-ratio:1.25; left:52.5%; top:35.2%;
+    transform:rotate(-6deg); pointer-events:none;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+    animation:eyeBlink 4.6s infinite;
+    transform-origin:center;
+  }
+  @keyframes eyeBlink{ 0%,92%,100%{ scale:1 1; } 95%{ scale:1 .12; } }
+  .eye-sticker .eye-white{
+    position:absolute; inset:0; background:#fff; border:3px solid #15171a;
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    overflow:hidden;
+  }
+  .eye-sticker .eye-iris{
+    position:absolute; width:46%; aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, #ffb38a, var(--orange) 55%, #c24e1d);
+    left:27%; top:16%; transition:transform .08s linear;
+  }
+  .eye-sticker .eye-pupil{
+    position:absolute; width:46%; aspect-ratio:1; border-radius:50%; background:#0d0f11;
+    left:27%; top:27%;
+  }
+  .eye-sticker .eye-pupil::after{
+    content:""; position:absolute; width:34%; aspect-ratio:1; border-radius:50%;
+    background:#fff; left:16%; top:12%;
+  }
 </style>
 </head>
 <body>
@@ -873,6 +901,7 @@
       </div>
     </div>
     <div class="hero-photo">
+      <div class="eye-sticker" aria-hidden="true"><div class="eye-white"><div class="eye-iris" id="eyeIris"><div class="eye-pupil"></div></div></div></div>
       <img src="./images/profile.png?v=3" alt="Abdallah Al-Shamy — Motion Designer" />
     </div>
   </div>
@@ -1888,6 +1917,27 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
     });
     new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
     watch();
+  })();
+
+  /* Googly eye follows the cursor */
+  (function(){
+    const iris = document.getElementById('eyeIris');
+    if(!iris) return;
+    let tx=0, ty=0, cx=0, cy=0;
+    window.addEventListener('mousemove', e=>{
+      const r = iris.parentElement.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width/2);
+      const dy = e.clientY - (r.top + r.height/2);
+      const d = Math.hypot(dx,dy) || 1;
+      const max = r.width * .20;
+      const m = Math.min(max, d/14);
+      tx = dx/d*m; ty = dy/d*m*.72;
+    });
+    (function loop(){
+      cx += (tx-cx)*.16; cy += (ty-cy)*.16;
+      iris.style.transform = `translate(${cx}px,${cy}px)`;
+      requestAnimationFrame(loop);
+    })();
   })();
 </script>
 </body>

@@ -812,6 +812,15 @@
   .qv-actions{ display:flex; gap:10px; flex-wrap:wrap; }
   .qv-close{ float:inline-end; background:none; border:1px solid var(--line); color:var(--text);
     width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:16px; }
+
+  /* Works: both chapters visible, no tab click needed */
+  .works-panel{ display:block !important; }
+  .chapter-head{
+    font-family:'Bebas Neue',sans-serif; font-weight:400; letter-spacing:.04em;
+    font-size:clamp(30px,4vw,44px); margin:44px 0 4px; display:flex; align-items:baseline; gap:14px;
+  }
+  .chapter-head span{ color:var(--orange); font-size:.62em; }
+  .chapter-head::after{ content:""; flex:1; height:1px; background:var(--line); align-self:center; }
 </style>
 </head>
 <body>
@@ -979,13 +988,11 @@
 <section id="works">
   <h2 class="title">Selected Works</h2>
 
-  <div class="works-tabs" id="worksTabs">
-    <button class="works-tab active" data-tab="motion">▶ MOTION DESIGN</button>
-    <button class="works-tab" data-tab="editing">✂ VIDEO EDITING</button>
-  </div>
-
+  <h3 class="chapter-head"><span>01</span> MOTION DESIGN</h3>
   <div id="worksMotion" class="works-panel active"></div>
-  <div id="worksEditing" class="works-panel"></div>
+
+  <h3 class="chapter-head"><span>02</span> VIDEO EDITING</h3>
+  <div id="worksEditing" class="works-panel active"></div>
 </section>
 
 
@@ -1580,7 +1587,7 @@ const worksConfig = {"motion": [{"id": "1Hl4Ph6FtmILl7pShV1NIEGY6Vz7JL6xz", "tit
   }
 
   /* ---- Tab Switcher ---- */
-  document.getElementById('worksTabs').addEventListener('click', e=>{
+  document.getElementById('worksTabs')?.addEventListener('click', e=>{
     const btn = e.target.closest('.works-tab');
     if(!btn) return;
     pauseAllVideos();
@@ -1826,6 +1833,23 @@ const worksConfig = {"motion": [{"id": "1Hl4Ph6FtmILl7pShV1NIEGY6Vz7JL6xz", "tit
     document.getElementById('qvWorks')?.addEventListener('click', close);
     qv?.addEventListener('click', e=>{ if(e.target===qv) close(); });
     document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
+  })();
+
+  /* Rail peek: small auto-nudge so visitors notice the sideways scroll */
+  (function(){
+    const seen = new WeakSet();
+    const io3 = new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting || seen.has(en.target)) return;
+        seen.add(en.target);
+        const g = en.target;
+        setTimeout(()=>{ g.scrollBy({left:180,behavior:'smooth'});
+          setTimeout(()=>g.scrollBy({left:-180,behavior:'smooth'}),650); },350);
+      });
+    },{threshold:.35});
+    const watch = ()=>document.querySelectorAll('.works-grid,.trending-grid').forEach(g=>io3.observe(g));
+    new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
+    watch();
   })();
 </script>
 </body>

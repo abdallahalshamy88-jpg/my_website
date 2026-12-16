@@ -823,19 +823,24 @@
   .chapter-head span{ color:var(--orange); font-size:.62em; }
   .chapter-head::after{ content:""; flex:1; height:1px; background:var(--line); align-self:center; }
 
-  /* Googly eye sticker that follows the cursor */
+  /* Eye-sized stickers on both eyes, appear on photo hover, pupils follow cursor */
   .eye-sticker{
-    position:absolute; z-index:3; width:27%; aspect-ratio:1; left:43.5%; top:30.5%;
-    pointer-events:none; filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
+    position:absolute; z-index:3; width:14.5%; aspect-ratio:1; top:34.4%;
+    pointer-events:none; opacity:0; transform:scale(.6);
+    transition:opacity .25s ease, transform .35s cubic-bezier(.2,.9,.3,1.4);
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));
   }
+  .eye-sticker.eye-left{ left:30.2%; }
+  .eye-sticker.eye-right{ left:49.8%; }
+  .hero-photo:hover .eye-sticker{ opacity:1; transform:scale(1); }
   .eye-sticker .eye-white{
-    position:absolute; inset:0; background:#fff; border:4px solid #15171a;
+    position:absolute; inset:0; background:#fff; border:3px solid #15171a;
     border-radius:50%; overflow:hidden;
   }
   .eye-sticker .eye-iris{
-    position:absolute; width:52%; aspect-ratio:1; border-radius:50%;
+    position:absolute; width:54%; aspect-ratio:1; border-radius:50%;
     background:radial-gradient(circle at 38% 35%, #ffb38a, var(--orange) 55%, #c24e1d);
-    left:24%; top:24%;
+    left:23%; top:23%;
   }
   .eye-sticker .eye-pupil{
     position:absolute; width:48%; aspect-ratio:1; border-radius:50%; background:#0d0f11;
@@ -896,7 +901,8 @@
       </div>
     </div>
     <div class="hero-photo">
-      <div class="eye-sticker" aria-hidden="true"><div class="eye-white"><div class="eye-iris" id="eyeIris"><div class="eye-pupil"></div></div></div></div>
+      <div class="eye-sticker eye-left" aria-hidden="true"><div class="eye-white"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div>
+      <div class="eye-sticker eye-right" aria-hidden="true"><div class="eye-white"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div>
       <img src="./images/profile.png?v=3" alt="Abdallah Al-Shamy — Motion Designer" />
     </div>
   </div>
@@ -1916,8 +1922,9 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
 
   /* Googly eye follows the cursor */
   (function(){
-    const iris = document.getElementById('eyeIris');
-    if(!iris) return;
+    const irises = document.querySelectorAll('.eye-iris');
+    if(!irises.length) return;
+    const iris = irises[0];
     let tx=0, ty=0, cx=0, cy=0;
     window.addEventListener('mousemove', e=>{
       const r = iris.parentElement.getBoundingClientRect();
@@ -1930,7 +1937,7 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
     });
     (function loop(){
       cx += (tx-cx)*.16; cy += (ty-cy)*.16;
-      iris.style.transform = `translate(${cx}px,${cy}px)`;
+      irises.forEach(el=>el.style.transform = `translate(${cx}px,${cy}px)`);
       requestAnimationFrame(loop);
     })();
   })();

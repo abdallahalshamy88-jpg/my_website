@@ -1730,7 +1730,12 @@ const worksConfig = {"motion": [{"id": "1Hl4Ph6FtmILl7pShV1NIEGY6Vz7JL6xz", "tit
         && !p.mediaKey.includes('..')
         && (!p.posterKey || (/^posters\/[a-zA-Z0-9_.-]+\.(jpg|jpeg|png|webp)$/i.test(p.posterKey)))
         && typeof p.title === 'string');
-      for(const category of ['motion','editing','trending']) worksConfig[category] = safe.filter(p => p.category === category).sort((a,b)=>(a.order||0)-(b.order||0));
+      for(const category of ['motion','editing','trending']){
+        const remote = safe.filter(p => p.category === category);
+        const remoteIds = new Set(remote.map(p => p.id));
+        const localOnly = (worksConfig[category] || []).filter(p => !remoteIds.has(p.id));
+        worksConfig[category] = [...localOnly, ...remote].sort((a,b)=>(a.order||0)-(b.order||0));
+      }
       renderWorks(currentLang);
     } catch(error){ console.info('Using saved portfolio catalog.'); }
   }

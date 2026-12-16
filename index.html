@@ -235,7 +235,7 @@
   }
   .btn-primary{ background:var(--orange); color:#15171a; font-weight:600; }
   .btn-primary:hover{ transform:translateY(-2px); }
-  .btn-ghost{ border:1px solid var(--line); color:var(--text); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--text); background:transparent; cursor:pointer; font-family:'IBM Plex Mono',monospace; }
   .btn-ghost:hover{ border-color:var(--teal); color:var(--teal); }
 
   /* waveform decoration */
@@ -868,7 +868,7 @@
       <div class="hero-cta">
         <a class="btn btn-primary" href="#contact">Start a project →</a>
         <a class="btn btn-ghost" id="ctaWorks" href="#works">View Works</a>
-        <a class="btn btn-ghost" href="#experience">See the timeline</a>
+        <a class="btn btn-ghost" id="ctaTimeline" href="#experience">See the timeline</a>
         <button class="btn btn-ghost" id="quickViewBtn" type="button">⚡ Quick view</button>
       </div>
       <div class="hero-stats">
@@ -1665,7 +1665,7 @@ const worksConfig = {"motion": [{"id": "milwaukee-v3", "chunked": "videos/milwau
     setHTML('.hero-role', t.heroRole);
     setText('.btn-primary', t.ctaPrimary);
     setText('#ctaWorks', t.ctaWorks);
-    setText('.btn-ghost:last-of-type', t.ctaSecondary);
+    setText('#ctaTimeline', t.ctaSecondary);
     langToggle.textContent = t.langButton;
 
     setText('#trendingTitle', t.sections.trendingTitle);
